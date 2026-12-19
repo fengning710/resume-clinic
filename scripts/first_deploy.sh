@@ -18,11 +18,14 @@ cd "$APP_DIR"
 .venv/bin/pip install -q --upgrade pip
 .venv/bin/pip install -q -r requirements.txt
 
-echo "==> 3/5 检查 .env"
+echo "==> 3/5 准备 .env（已存在则跳过）"
 if [ ! -f "$APP_DIR/.env" ]; then
-  echo "!! 缺少 $APP_DIR/.env，请参考 .env.example 手动创建（至少设置 JWT_SECRET；用到 AI 诊断再配 LLM_API_KEY）"
-  echo "!! 示例:  cp .env.example .env && vi .env"
-  exit 1
+  SECRET=$(.venv/bin/python -c "import secrets; print(secrets.token_hex(32))")
+  sed "s|^JWT_SECRET=.*|JWT_SECRET=$SECRET|" .env.example > .env
+  echo ">> 已自动生成 .env（JWT_SECRET 为服务器本地随机值，不经仓库/网络）"
+  echo ">> 如需 AI 诊断，稍后编辑 $APP_DIR/.env 填入 LLM_API_KEY 并 systemctl restart $SERVICE"
+else
+  echo ">> .env 已存在，保持不动"
 fi
 
 echo "==> 4/5 写入 systemd 服务"
