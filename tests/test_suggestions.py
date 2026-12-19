@@ -29,8 +29,7 @@ def suggestion_id(client):
                 RewriteItem(original="参与开发", rewritten="开发搜索接口，QPS +300%"),
             ],
         )
-        monkey_target = "app.routers.analyses.diagnose_llm"
-        # pytest fixture 里不能用 monkeypatch 参数？可以：这里改用手动打补丁并复原
+        # 手动打补丁并复原（fixture 内不便使用 monkeypatch 参数）
         import app.routers.analyses as mod
 
         original = mod.diagnose_llm
