@@ -7,6 +7,7 @@ from fastapi.staticfiles import StaticFiles
 
 from app.config import STATIC_DIR
 from app.db import check_db, init_db
+from app.routers import auth as auth_router
 
 
 @asynccontextmanager
@@ -16,6 +17,7 @@ async def lifespan(app: FastAPI):
 
 
 app = FastAPI(title="resume-clinic", lifespan=lifespan)
+app.include_router(auth_router.router)
 
 
 @app.get("/health")
