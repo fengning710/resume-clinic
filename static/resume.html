@@ -41,7 +41,7 @@
       <h4>简历正文（<span id="meta"></span>）</h4>
       <pre class="text" id="raw"></pre>
     </div>
-    <div class="hint">AI 诊断与 STAR 改写将在 T4 / T5 上线，敬请期待</div>
+    <div class="hint">诊断完成后自动跳转报告页；AI 不可用时自动降级为规则检查</div>
   </div>
 
   <script src="/static/app.js"></script>
@@ -65,7 +65,17 @@
     }
 
     async function analyze() {
-      alert('AI 诊断功能将在 T4 上线');
+      const btn = document.getElementById('analyze-btn');
+      btn.disabled = true;
+      btn.textContent = 'AI 诊断中…（约 10–30 秒）';
+      try {
+        const r = await api(`/resumes/${rid}/analyze`, { method: 'POST' });
+        location.href = `/static/report.html?id=${r.analysis_id}`;
+      } catch (e) {
+        alert('诊断失败：' + e.message);
+        btn.disabled = false;
+        btn.textContent = '开始 AI 诊断';
+      }
     }
 
     init();
