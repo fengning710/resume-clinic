@@ -1,0 +1,54 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>AI 简历门诊 · resume-clinic</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      min-height: 100vh;
+      display: flex; align-items: center; justify-content: center;
+      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a88 100%);
+      color: #fff;
+    }
+    .card {
+      background: rgba(255, 255, 255, 0.08);
+      backdrop-filter: blur(10px);
+      border: 1px solid rgba(255, 255, 255, 0.15);
+      border-radius: 16px;
+      padding: 48px 56px;
+      max-width: 560px;
+      text-align: center;
+    }
+    h1 { font-size: 32px; margin-bottom: 12px; letter-spacing: 1px; }
+    .tag {
+      display: inline-block; font-size: 13px; color: #9fc3e8;
+      border: 1px solid rgba(159, 195, 232, 0.4); border-radius: 999px;
+      padding: 4px 14px; margin-bottom: 24px;
+    }
+    p.desc { font-size: 15px; line-height: 1.8; color: #cfe0f0; margin-bottom: 32px; }
+    .steps { text-align: left; font-size: 14px; color: #a8c6e4; line-height: 2.1; }
+    .steps b { color: #fff; font-weight: 600; }
+    .footer { margin-top: 36px; font-size: 12px; color: #7a9cc0; }
+  </style>
+</head>
+<body>
+  <div class="card">
+    <h1>AI 简历门诊</h1>
+    <span class="tag">resume-clinic</span>
+    <p class="desc">
+      为求职季的大学生提供 AI 简历诊断与改写建议：<br>
+      上传简历 → 逐条诊断打分 → STAR 法则改写 → 改前改后对比。
+    </p>
+    <div class="steps">
+      <b>①</b> 注册 / 登录，数据只有你能看<br>
+      <b>②</b> 上传简历（PDF 或粘贴文本）<br>
+      <b>③</b> AI 逐条诊断：量化程度 · 关键词 · 表达<br>
+      <b>④</b> 采纳改写建议，沉淀你的最佳版本
+    </div>
+    <div class="footer">登录功能开发中（T2）· Vibe Coding 实训项目</div>
+  </div>
+</body>
+</html>
