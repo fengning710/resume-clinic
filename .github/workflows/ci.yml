@@ -1,0 +1,86 @@
+name: CI/CD
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+jobs:
+  test:
+    name: Lint & Test (blocking)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: Install dependencies
+        run: pip install -r requirements.txt
+
+      - name: Ruff lint
+        run: ruff check .
+
+      - name: Pytest
+        run: python -m pytest -q
+
+  deploy:
+    name: Deploy to server (main only)
+    runs-on: ubuntu-latest
+    needs: test # 硬依赖：测试不过，部署根本不会开始（失败阻断）
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+    env:
+      SERVER_HOST: ${{ secrets.SERVER_HOST }}
+      SERVER_PORT: ${{ secrets.SERVER_PORT }}
+      SERVER_USER: ${{ secrets.SERVER_USER }}
+      APP_DIR: /opt/resume-clinic
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Check deploy secrets
+        id: check
+        env:
+          HAS_KEY: ${{ secrets.SERVER_SSH_KEY != '' }}
+        run: |
+          if [ -z "$SERVER_HOST" ] || [ "$HAS_KEY" != "true" ]; then
+            echo "skip=true" >> "$GITHUB_OUTPUT"
+            echo ">> 部署 Secrets 尚未配置，跳过部署（首次推送属正常，配置后自动生效）"
+          else
+            echo "skip=false" >> "$GITHUB_OUTPUT"
+          fi
+
+      - name: Setup SSH key
+        if: steps.check.outputs.skip == 'false'
+        env:
+          SSH_KEY: ${{ secrets.SERVER_SSH_KEY }}
+        run: |
+          mkdir -p ~/.ssh
+          printf '%s\n' "$SSH_KEY" > ~/.ssh/deploy_key
+          chmod 600 ~/.ssh/deploy_key
+
+      - name: Rsync code to server
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p $SERVER_PORT -o StrictHostKeyChecking=accept-new"
+          rsync -az --delete \
+            --exclude .git --exclude .venv --exclude .env \
+            --exclude data --exclude logs --exclude uploads \
+            --exclude .pytest_cache --exclude .ruff_cache \
+            -e "$SSH_CMD" ./ "$SERVER_USER@$SERVER_HOST:$APP_DIR/"
+
+      - name: Install deps & restart service
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p $SERVER_PORT -o StrictHostKeyChecking=accept-new"
+          $SSH_CMD "$SERVER_USER@$SERVER_HOST" \
+            "cd $APP_DIR && .venv/bin/pip install -q -r requirements.txt && systemctl restart resume-clinic"
+
+      - name: Health check
+        if: steps.check.outputs.skip == 'false'
+        run: |
+          sleep 3
+          SSH_CMD="ssh -i ~/.ssh/deploy_key -p $SERVER_PORT -o StrictHostKeyChecking=accept-new"
+          $SSH_CMD "$SERVER_USER@$SERVER_HOST" "curl -fsS http://127.0.0.1:8000/health"
+          echo ">> 部署完成，服务健康检查通过"
