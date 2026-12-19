@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
-  <title>AI 简历门诊 · resume-clinic</title>
+  <title>AI 简历门诊 · 登录</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
     body {
@@ -18,37 +18,101 @@
       backdrop-filter: blur(10px);
       border: 1px solid rgba(255, 255, 255, 0.15);
       border-radius: 16px;
-      padding: 48px 56px;
-      max-width: 560px;
-      text-align: center;
+      padding: 40px 48px;
+      width: 420px;
     }
-    h1 { font-size: 32px; margin-bottom: 12px; letter-spacing: 1px; }
+    h1 { font-size: 26px; text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
     .tag {
-      display: inline-block; font-size: 13px; color: #9fc3e8;
-      border: 1px solid rgba(159, 195, 232, 0.4); border-radius: 999px;
-      padding: 4px 14px; margin-bottom: 24px;
+      display: block; text-align: center; font-size: 13px; color: #9fc3e8; margin-bottom: 26px;
     }
-    p.desc { font-size: 15px; line-height: 1.8; color: #cfe0f0; margin-bottom: 32px; }
-    .steps { text-align: left; font-size: 14px; color: #a8c6e4; line-height: 2.1; }
-    .steps b { color: #fff; font-weight: 600; }
-    .footer { margin-top: 36px; font-size: 12px; color: #7a9cc0; }
+    .tabs { display: flex; margin-bottom: 20px; border-radius: 8px; overflow: hidden; }
+    .tabs button {
+      flex: 1; padding: 10px 0; border: none; cursor: pointer; font-size: 15px;
+      background: rgba(255,255,255,0.1); color: #cfe0f0;
+    }
+    .tabs button.active { background: #4a90d9; color: #fff; font-weight: 600; }
+    label { display: block; font-size: 13px; color: #a8c6e4; margin: 14px 0 6px; }
+    input {
+      width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25);
+      background: rgba(255,255,255,0.12); color: #fff; font-size: 15px; outline: none;
+    }
+    input:focus { border-color: #4a90d9; }
+    input::placeholder { color: #8fb0d0; }
+    button.submit {
+      width: 100%; margin-top: 22px; padding: 12px 0; border: none; border-radius: 8px;
+      background: #4a90d9; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
+    }
+    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    .msg { min-height: 20px; margin-top: 14px; font-size: 13px; text-align: center; }
+    .msg.error { color: #ff9d9d; }
+    .msg.ok { color: #9fe8b8; }
+    .footer { margin-top: 24px; font-size: 12px; color: #7a9cc0; text-align: center; line-height: 1.8; }
   </style>
 </head>
 <body>
   <div class="card">
     <h1>AI 简历门诊</h1>
-    <span class="tag">resume-clinic</span>
-    <p class="desc">
-      为求职季的大学生提供 AI 简历诊断与改写建议：<br>
-      上传简历 → 逐条诊断打分 → STAR 法则改写 → 改前改后对比。
-    </p>
-    <div class="steps">
-      <b>①</b> 注册 / 登录，数据只有你能看<br>
-      <b>②</b> 上传简历（PDF 或粘贴文本）<br>
-      <b>③</b> AI 逐条诊断：量化程度 · 关键词 · 表达<br>
-      <b>④</b> 采纳改写建议，沉淀你的最佳版本
+    <span class="tag">resume-clinic · 为你的简历做一次全面体检</span>
+
+    <div class="tabs">
+      <button id="tab-login" class="active" type="button">登 录</button>
+      <button id="tab-register" type="button">注 册</button>
     </div>
-    <div class="footer">登录功能开发中（T2）· Vibe Coding 实训项目</div>
+
+    <form id="auth-form">
+      <label for="username">用户名（3–20 位字母数字下划线）</label>
+      <input id="username" placeholder="例如：zhang_2026" autocomplete="username" required>
+      <label for="password">密码（至少 6 位）</label>
+      <input id="password" type="password" placeholder="••••••" autocomplete="current-password" required>
+      <button class="submit" id="btn" type="submit">登 录</button>
+      <div class="msg" id="msg"></div>
+    </form>
+
+    <div class="footer">
+      演示账号：demo / demo123<br>
+      上传简历 → AI 逐条诊断 → STAR 改写 → 改前改后对比
+    </div>
   </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    let mode = 'login';
+    const btn = document.getElementById('btn');
+    const msg = document.getElementById('msg');
+    const tabLogin = document.getElementById('tab-login');
+    const tabRegister = document.getElementById('tab-register');
+
+    function setMode(m) {
+      mode = m;
+      tabLogin.classList.toggle('active', m === 'login');
+      tabRegister.classList.toggle('active', m === 'register');
+      btn.textContent = m === 'login' ? '登 录' : '注 册';
+      msg.textContent = '';
+      msg.className = 'msg';
+    }
+    tabLogin.addEventListener('click', () => setMode('login'));
+    tabRegister.addEventListener('click', () => setMode('register'));
+
+    document.getElementById('auth-form').addEventListener('submit', async (e) => {
+      e.preventDefault();
+      const username = document.getElementById('username').value.trim();
+      const password = document.getElementById('password').value;
+      btn.disabled = true;
+      msg.className = 'msg';
+      msg.textContent = '请稍候…';
+      try {
+        const data = await api(`/auth/${mode}`, { method: 'POST', body: { username, password } });
+        setToken(data.token);
+        msg.textContent = `欢迎，${data.username}！正在跳转…`;
+        msg.classList.add('ok');
+        setTimeout(() => { location.href = '/static/resumes.html'; }, 500);
+      } catch (err) {
+        msg.textContent = err.message;
+        msg.classList.add('error');
+      } finally {
+        btn.disabled = false;
+      }
+    });
+  </script>
 </body>
 </html>

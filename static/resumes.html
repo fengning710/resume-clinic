@@ -1,0 +1,50 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>我的简历 · AI 简历门诊</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body {
+      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
+      min-height: 100vh; background: #f2f6fa; color: #22303e;
+    }
+    #nav {
+      display: flex; align-items: center; gap: 18px;
+      background: #1e3a5f; color: #fff; padding: 14px 32px;
+    }
+    #nav a { color: #cfe0f0; text-decoration: none; font-size: 14px; }
+    #nav a:hover { color: #fff; }
+    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    .nav-user { margin-left: auto; font-size: 14px; color: #9fc3e8; }
+    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
+    h2 { font-size: 22px; margin-bottom: 18px; }
+    .empty {
+      background: #fff; border: 1px dashed #b9c8d6; border-radius: 12px;
+      padding: 48px; text-align: center; color: #7a8ba0; font-size: 15px; line-height: 2;
+    }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="container">
+    <h2>我的简历</h2>
+    <div class="empty" id="empty">
+      简历列表功能开发中（T3）<br>
+      届时将支持：粘贴文本 / 上传 PDF → 管理 → 一键 AI 诊断
+    </div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    (async () => {
+      if (!getToken()) { location.href = '/static/index.html'; return; }
+      try {
+        const me = await api('/auth/me');
+        renderNav(me.username);
+      } catch (e) { /* 401 已由 api() 处理 */ }
+    })();
+  </script>
+</body>
+</html>
