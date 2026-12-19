@@ -46,7 +46,7 @@ def suggestion_id(client):
 
 
 def test_adopt_and_reject(client, suggestion_id):
-    h, sid = suggestion_id
+    h, sid = suggestion_id()
     r = client.patch(f"/api/suggestions/{sid}", json={"status": "adopted"}, headers=h)
     assert r.status_code == 200
     assert r.json()["status"] == "adopted"
@@ -56,19 +56,19 @@ def test_adopt_and_reject(client, suggestion_id):
 
 
 def test_invalid_status(client, suggestion_id):
-    h, sid = suggestion_id
+    h, sid = suggestion_id()
     r = client.patch(f"/api/suggestions/{sid}", json={"status": "maybe"}, headers=h)
     assert r.status_code == 400
 
 
 def test_suggestion_isolation(client, suggestion_id):
     """B 不能改 A 的建议状态（404）。"""
-    h, sid = suggestion_id
+    h, sid = suggestion_id()
     r2 = client.post("/api/auth/register", json={"username": "bob", "password": "secret1"})
     h2 = {"Authorization": f"Bearer {r2.json()['token']}"}
     assert client.patch(f"/api/suggestions/{sid}", json={"status": "adopted"}, headers=h2).status_code == 404
 
 
 def test_suggestion_requires_login(client, suggestion_id):
-    _, sid = suggestion_id
+    _, sid = suggestion_id()
     assert client.patch(f"/api/suggestions/{sid}", json={"status": "adopted"}).status_code == 401
