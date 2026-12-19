@@ -35,6 +35,23 @@
     .issue p { font-size: 13px; color: #5b7089; margin-top: 4px; line-height: 1.7; }
     .issue .advice { color: #2e7d4f; }
     .hint { margin-top: 24px; font-size: 13px; color: #8ba0b5; text-align: center; }
+    .sug { border-left: 3px solid #2d6cb5; background: #f6fafe; padding: 14px 18px; margin-bottom: 14px; border-radius: 0 8px 8px 0; }
+    .sug .compare { display: flex; gap: 14px; margin-top: 10px; }
+    .sug .col { flex: 1; padding: 10px 14px; border-radius: 8px; font-size: 13px; line-height: 1.8; }
+    .sug .col b { display: block; font-size: 11px; color: #8ba0b5; margin-bottom: 4px; font-weight: 600; }
+    .sug .before { background: #fdf1f0; color: #8c3b33; text-decoration: line-through; text-decoration-color: rgba(140,59,51,.4); }
+    .sug .after { background: #eef8f0; color: #2e5d3f; }
+    .sug.adopted { border-left-color: #2e7d4f; }
+    .sug.rejected { opacity: .55; }
+    .sug .actions { margin-top: 12px; display: flex; gap: 10px; align-items: center; }
+    .btn-s { border: none; border-radius: 6px; padding: 7px 16px; font-size: 13px; cursor: pointer; font-weight: 600; }
+    .btn-adopt { background: #2e7d4f; color: #fff; }
+    .btn-reject { background: #e8eef4; color: #5b7089; }
+    .btn-s:disabled { opacity: .5; cursor: default; }
+    .state-tag { font-size: 12px; font-weight: 600; }
+    .state-adopted { color: #2e7d4f; }
+    .state-rejected { color: #8ba0b5; }
+    .sug-summary { font-size: 13px; color: #5b7089; margin-bottom: 14px; }
   </style>
 </head>
 <body>
@@ -59,16 +76,22 @@
     </div>
 
     <div class="card" id="rewrite-card" style="display:none">
-      <h4>STAR 法则改写建议</h4>
+      <h4>STAR 法则改写建议（改前 → 改后）</h4>
+      <div class="sug-summary" id="sug-summary"></div>
       <div id="rewrites"></div>
     </div>
 
-    <div class="hint">建议采纳 / 放弃功能将在 T5 上线</div>
+    <div class="hint">采纳后建议会永久标记，作为你简历迭代的方向参考</div>
   </div>
 
   <script src="/static/app.js"></script>
   <script>
     const aid = new URLSearchParams(location.search).get('id');
+    let suggestions = [];
+
+    function escapeHtml(s) {
+      return String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
 
     async function init() {
       if (!getToken()) { location.href = '/static/index.html'; return; }
@@ -87,25 +110,53 @@
         }
         document.getElementById('dims').innerHTML = a.report.dimensions.map(d => `
           <div class="dim">
-            <span class="name">${d.name}</span>
+            <span class="name">${escapeHtml(d.name)}</span>
             <span class="bar"><i style="width:${d.score * 10}%"></i></span>
             <span class="val">${d.score}/10</span>
           </div>`).join('');
         document.getElementById('issues').innerHTML = a.report.issues.map(i => `
           <div class="issue">
-            <b>「${i.excerpt}」— ${i.problem}</b>
-            <p class="advice">💡 ${i.advice}</p>
+            <b>「${escapeHtml(i.excerpt)}」— ${escapeHtml(i.problem)}</b>
+            <p class="advice">💡 ${escapeHtml(i.advice)}</p>
           </div>`).join('');
-        if (a.suggestions.length) {
-          document.getElementById('rewrite-card').style.display = 'block';
-          document.getElementById('rewrites').innerHTML = a.suggestions.map(s => `
-            <div class="issue" style="border-left-color:#2d6cb5;background:#f6fafe">
-              <b>原句：${s.original}</b>
-              <p style="color:#2e7d4f">✍️ 改写：${s.rewritten}</p>
-            </div>`).join('');
-        }
+        suggestions = a.suggestions;
+        renderSuggestions();
       } catch (e) {
         if (e.status === 404) { alert('报告不存在'); location.href = '/static/resumes.html'; }
+      }
+    }
+
+    function renderSuggestions() {
+      if (!suggestions.length) return;
+      document.getElementById('rewrite-card').style.display = 'block';
+      const adopted = suggestions.filter(s => s.status === 'adopted').length;
+      const rejected = suggestions.filter(s => s.status === 'rejected').length;
+      document.getElementById('sug-summary').textContent =
+        `共 ${suggestions.length} 条 · 已采纳 ${adopted} · 已放弃 ${rejected} · 待处理 ${suggestions.length - adopted - rejected}`;
+      document.getElementById('rewrites').innerHTML = suggestions.map(s => `
+        <div class="sug ${s.status}" id="sug-${s.id}">
+          <div class="compare">
+            <div class="col before"><b>改前（原句）</b>${escapeHtml(s.original)}</div>
+            <div class="col after"><b>改后（STAR 法则）</b>${escapeHtml(s.rewritten)}</div>
+          </div>
+          <div class="actions">
+            <button class="btn-s btn-adopt" onclick="markSuggestion(${s.id}, 'adopted')">✔ 采纳</button>
+            <button class="btn-s btn-reject" onclick="markSuggestion(${s.id}, 'rejected')">✖ 放弃</button>
+            <span class="state-tag state-${s.status || ''}">
+              ${s.status === 'adopted' ? '已采纳' : s.status === 'rejected' ? '已放弃' : ''}
+            </span>
+          </div>
+        </div>`).join('');
+    }
+
+    async function markSuggestion(id, status) {
+      try {
+        await api('/suggestions/' + id, { method: 'PATCH', body: { status } });
+        const item = suggestions.find(s => s.id === id);
+        if (item) item.status = status;
+        renderSuggestions();
+      } catch (e) {
+        alert('操作失败：' + e.message);
       }
     }
 
