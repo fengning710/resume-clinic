@@ -1,0 +1,123 @@
+"""简历管理接口：全部按 user_id 隔离，越权一律 404（不泄露存在性）。"""
+from fastapi import APIRouter, Depends, File, Form, HTTPException, UploadFile, status
+from pydantic import BaseModel
+
+from app.auth import get_current_user
+from app.db import get_connection
+from app.parsing import extract_pdf_text
+
+router = APIRouter(prefix="/api/resumes", tags=["resumes"])
+
+MIN_TEXT, MAX_TEXT = 50, 10000
+
+
+class ResumeCreate(BaseModel):
+    title: str
+    text: str
+
+
+def _validate(title: str, text: str) -> str:
+    title = title.strip()
+    text = text.strip()
+    if not 1 <= len(title) <= 60:
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "标题长度须为 1–60 字")
+    if not MIN_TEXT <= len(text) <= MAX_TEXT:
+        raise HTTPException(
+            status.HTTP_400_BAD_REQUEST,
+            f"简历正文长度须为 {MIN_TEXT}–{MAX_TEXT} 字",
+        )
+    return text
+
+
+@router.post("")
+def create_resume(body: ResumeCreate, user=Depends(get_current_user)):
+    text = _validate(body.title, body.text)
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            "INSERT INTO resumes (user_id, title, raw_text, source) VALUES (?, ?, ?, 'text')",
+            (user["id"], body.title.strip(), text),
+        )
+        conn.commit()
+        resume_id = cur.lastrowid
+    finally:
+        conn.close()
+    return {"id": resume_id, "title": body.title.strip()}
+
+
+@router.post("/upload")
+async def upload_resume(
+    file: UploadFile = File(...),
+    title: str = Form(...),
+    user=Depends(get_current_user),
+):
+    if not (file.filename or "").lower().endswith(".pdf"):
+        raise HTTPException(status.HTTP_400_BAD_REQUEST, "仅支持 PDF 文件")
+    data = await file.read()
+    text = _validate(title, extract_pdf_text(data))
+    conn = get_connection()
+    try:
+        cur = conn.execute(
+            "INSERT INTO resumes (user_id, title, raw_text, source) VALUES (?, ?, ?, 'pdf')",
+            (user["id"], title.strip(), text),
+        )
+        conn.commit()
+        resume_id = cur.lastrowid
+    finally:
+        conn.close()
+    return {"id": resume_id, "title": title.strip()}
+
+
+@router.get("")
+def list_resumes(user=Depends(get_current_user)):
+    conn = get_connection()
+    try:
+        rows = conn.execute(
+            """SELECT id, title, source, LENGTH(raw_text) AS text_len, created_at
+               FROM resumes WHERE user_id = ? ORDER BY id DESC""",
+            (user["id"],),
+        ).fetchall()
+    finally:
+        conn.close()
+    return {"items": [dict(r) for r in rows]}
+
+
+def _get_owned(resume_id: int, user_id: int):
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            "SELECT id, title FROM resumes WHERE id = ? AND user_id = ?",
+            (resume_id, user_id),
+        ).fetchone()
+    finally:
+        conn.close()
+    if row is None:
+        raise HTTPException(status.HTTP_404_NOT_FOUND, "简历不存在")
+    return row
+
+
+@router.get("/{resume_id}")
+def resume_detail(resume_id: int, user=Depends(get_current_user)):
+    _get_owned(resume_id, user["id"])
+    conn = get_connection()
+    try:
+        row = conn.execute(
+            """SELECT id, title, raw_text, source, created_at
+               FROM resumes WHERE id = ? AND user_id = ?""",
+            (resume_id, user["id"]),
+        ).fetchone()
+    finally:
+        conn.close()
+    return dict(row)
+
+
+@router.delete("/{resume_id}")
+def delete_resume(resume_id: int, user=Depends(get_current_user)):
+    _get_owned(resume_id, user["id"])
+    conn = get_connection()
+    try:
+        conn.execute("DELETE FROM resumes WHERE id = ? AND user_id = ?", (resume_id, user["id"]))
+        conn.commit()
+    finally:
+        conn.close()
+    return {"ok": True}

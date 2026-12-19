@@ -1,0 +1,121 @@
+"""T3 简历管理测试：创建 / 上传 PDF / 列表 / 详情 / 删除 / 数据隔离。"""
+import pytest
+from fpdf import FPDF
+
+LONG_TEXT = (
+    "Worked on the campus library management system for two years. "
+    "Designed the database schema and implemented the search API. "
+    "Improved query performance by 40 percent through caching and indexing. "
+    "Led a team of three students and delivered the project on time."
+)
+
+
+@pytest.fixture()
+def auth(client):
+    def make(username="user1"):
+        r = client.post("/api/auth/register", json={"username": username, "password": "secret1"})
+        return {"Authorization": f"Bearer {r.json()['token']}"}
+
+    return make
+
+
+def _make_pdf(text: str) -> bytes:
+    pdf = FPDF()
+    pdf.add_page()
+    pdf.set_font("helvetica", size=12)
+    pdf.multi_cell(0, 8, text)
+    return bytes(pdf.output())
+
+
+def test_create_and_detail(client, auth):
+    h = auth()
+    r = client.post("/api/resumes", json={"title": "我的简历", "text": LONG_TEXT}, headers=h)
+    assert r.status_code == 200
+    rid = r.json()["id"]
+
+    detail = client.get(f"/api/resumes/{rid}", headers=h)
+    assert detail.status_code == 200
+    assert detail.json()["title"] == "我的简历"
+    assert detail.json()["source"] == "text"
+    assert "40 percent" in detail.json()["raw_text"]
+
+
+def test_list_only_mine(client, auth):
+    h1 = auth("alice")
+    h2 = auth("bob")
+    client.post("/api/resumes", json={"title": "A 的简历", "text": LONG_TEXT}, headers=h1)
+    client.post("/api/resumes", json={"title": "B 的简历", "text": LONG_TEXT}, headers=h2)
+
+    items = client.get("/api/resumes", headers=h1).json()["items"]
+    assert len(items) == 1
+    assert items[0]["title"] == "A 的简历"
+
+
+def test_create_validation(client, auth):
+    h = auth()
+    assert client.post("/api/resumes", json={"title": "", "text": LONG_TEXT}, headers=h).status_code == 400
+    assert client.post("/api/resumes", json={"title": "短文", "text": "太短了"}, headers=h).status_code == 400
+
+
+def test_pdf_upload_and_extract(client, auth):
+    h = auth()
+    pdf_bytes = _make_pdf(LONG_TEXT)
+    r = client.post(
+        "/api/resumes/upload",
+        files={"file": ("resume.pdf", pdf_bytes, "application/pdf")},
+        data={"title": "PDF 简历"},
+        headers=h,
+    )
+    assert r.status_code == 200
+    detail = client.get(f"/api/resumes/{r.json()['id']}", headers=h)
+    assert detail.json()["source"] == "pdf"
+    assert "40 percent" in detail.json()["raw_text"]
+
+
+def test_pdf_upload_rejects_non_pdf(client, auth):
+    h = auth()
+    r = client.post(
+        "/api/resumes/upload",
+        files={"file": ("note.txt", b"hello", "text/plain")},
+        data={"title": "不是 PDF"},
+        headers=h,
+    )
+    assert r.status_code == 400
+
+
+def test_pdf_oversize_rejected(client, auth, monkeypatch):
+    from app import parsing
+
+    monkeypatch.setattr(parsing, "MAX_PDF_BYTES", 100)
+    h = auth()
+    r = client.post(
+        "/api/resumes/upload",
+        files={"file": ("resume.pdf", _make_pdf(LONG_TEXT), "application/pdf")},
+        data={"title": "超大 PDF"},
+        headers=h,
+    )
+    assert r.status_code == 400
+
+
+def test_data_isolation(client, auth):
+    """跨用户访问一律 404：A 的简历 B 看不到也删不掉。"""
+    h1 = auth("alice")
+    h2 = auth("bob")
+    rid = client.post("/api/resumes", json={"title": "A 的简历", "text": LONG_TEXT}, headers=h1).json()["id"]
+
+    assert client.get(f"/api/resumes/{rid}", headers=h2).status_code == 404
+    assert client.delete(f"/api/resumes/{rid}", headers=h2).status_code == 404
+    # A 仍然能访问
+    assert client.get(f"/api/resumes/{rid}", headers=h1).status_code == 200
+
+
+def test_delete_then_404(client, auth):
+    h = auth()
+    rid = client.post("/api/resumes", json={"title": "待删", "text": LONG_TEXT}, headers=h).json()["id"]
+    assert client.delete(f"/api/resumes/{rid}", headers=h).json()["ok"] is True
+    assert client.get(f"/api/resumes/{rid}", headers=h).status_code == 404
+
+
+def test_requires_login(client):
+    assert client.get("/api/resumes").status_code == 401
+    assert client.post("/api/resumes", json={"title": "x", "text": LONG_TEXT}).status_code == 401
