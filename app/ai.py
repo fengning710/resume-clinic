@@ -56,6 +56,28 @@ def _extract_json(text: str) -> str:
     return text[start : end + 1]
 
 
+def chat_once(prompt: str) -> str:
+    """真实调用 LLM 做一次简单对话（/api/ai/test 联调用），不走诊断 JSON 流程。"""
+    if not LLM_API_KEY:
+        raise AiError("未配置 LLM_API_KEY")
+    payload = {
+        "model": LLM_MODEL,
+        "messages": [{"role": "user", "content": prompt}],
+        "temperature": 0.1,
+    }
+    try:
+        resp = httpx.post(
+            f"{LLM_BASE_URL.rstrip('/')}/chat/completions",
+            json=payload,
+            headers={"Authorization": f"Bearer {LLM_API_KEY}"},
+            timeout=httpx.Timeout(LLM_TIMEOUT_SECONDS),
+        )
+        resp.raise_for_status()
+        return resp.json()["choices"][0]["message"]["content"]
+    except (httpx.HTTPError, KeyError, IndexError, TypeError) as e:
+        raise AiError(f"LLM 调用失败: {e}") from e
+
+
 def diagnose_llm(resume_text: str) -> Diagnosis:
     if not LLM_API_KEY:
         raise AiError("未配置 LLM_API_KEY")

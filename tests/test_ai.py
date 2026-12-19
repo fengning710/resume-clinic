@@ -131,3 +131,43 @@ def test_health_ai_public(client):
     body = r.json()
     assert body["status"] in ("ok", "degraded")
     assert isinstance(body["llm_configured"], bool)
+
+
+# ---------- /api/ai/test：真实 LLM 联调接口 ----------
+
+def test_ai_test_requires_login(client):
+    """真实调用会消耗 LLM 额度，必须登录；匿名访问直接 401。"""
+    r = client.post("/api/ai/test", json={"prompt": "ping"})
+    assert r.status_code == 401
+
+
+def test_ai_test_mocked_success(client, monkeypatch):
+    def fake_chat(prompt):
+        assert "ping" in prompt
+        return "pong"
+
+    monkeypatch.setattr("app.routers.ai.chat_once", fake_chat)
+    h = {"Authorization": "Bearer " + client.post(
+        "/api/auth/register", json={"username": "dave", "password": "secret1"}
+    ).json()["token"]}
+    r = client.post("/api/ai/test", json={"prompt": "ping"}, headers=h)
+    assert r.status_code == 200
+    body = r.json()
+    assert body["ok"] is True
+    assert body["reply"] == "pong"
+    assert body["error"] is None
+    assert isinstance(body["latency_ms"], int)
+
+
+def test_ai_test_mocked_failure(client, monkeypatch):
+    def broken(prompt):
+        raise AiError("LLM 调用失败: connect timeout")
+
+    monkeypatch.setattr("app.routers.ai.chat_once", broken)
+    h = {"Authorization": "Bearer " + client.post(
+        "/api/auth/register", json={"username": "erin", "password": "secret1"}
+    ).json()["token"]}
+    r = client.post("/api/ai/test", json={"prompt": "ping"}, headers=h)
+    body = r.json()
+    assert body["ok"] is False
+    assert "timeout" in body["error"]
