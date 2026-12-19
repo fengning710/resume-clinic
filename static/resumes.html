@@ -6,45 +6,151 @@
   <title>我的简历 · AI 简历门诊</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-      min-height: 100vh; background: #f2f6fa; color: #22303e;
-    }
-    #nav {
-      display: flex; align-items: center; gap: 18px;
-      background: #1e3a5f; color: #fff; padding: 14px 32px;
-    }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; background: #f2f6fa; color: #22303e; }
+    #nav { display: flex; align-items: center; gap: 18px; background: #1e3a5f; color: #fff; padding: 14px 32px; }
     #nav a { color: #cfe0f0; text-decoration: none; font-size: 14px; }
     #nav a:hover { color: #fff; }
     .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
     .nav-user { margin-left: auto; font-size: 14px; color: #9fc3e8; }
     .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
-    h2 { font-size: 22px; margin-bottom: 18px; }
-    .empty {
-      background: #fff; border: 1px dashed #b9c8d6; border-radius: 12px;
-      padding: 48px; text-align: center; color: #7a8ba0; font-size: 15px; line-height: 2;
+    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
+    h2 { font-size: 22px; }
+    .btn { border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #2d6cb5; color: #fff; }
+    .btn-primary:hover { background: #1e5a9e; }
+    .btn-danger { background: none; color: #c0392b; font-weight: 400; padding: 4px 8px; }
+    .empty { background: #fff; border: 1px dashed #b9c8d6; border-radius: 12px; padding: 48px; text-align: center; color: #7a8ba0; font-size: 15px; line-height: 2; }
+    .list { display: flex; flex-direction: column; gap: 12px; }
+    .item { background: #fff; border: 1px solid #e1e9f0; border-radius: 12px; padding: 18px 22px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: box-shadow .15s; }
+    .item:hover { box-shadow: 0 2px 10px rgba(30,58,95,.1); }
+    .item .title { font-size: 16px; font-weight: 600; flex: 1; }
+    .item .meta { font-size: 12px; color: #8ba0b5; }
+    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #e8f1fa; color: #2d6cb5; }
+    .overlay { position: fixed; inset: 0; background: rgba(20,35,55,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+    .overlay.open { display: flex; }
+    .modal { background: #fff; border-radius: 14px; width: 520px; max-width: 92vw; padding: 28px 32px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 16px; }
+    .modal label { display: block; font-size: 13px; color: #5b7089; margin: 14px 0 6px; }
+    .modal input, .modal textarea, .modal select {
+      width: 100%; padding: 10px 12px; border: 1px solid #ccd8e2; border-radius: 8px; font-size: 14px; font-family: inherit;
     }
+    .modal textarea { height: 180px; resize: vertical; }
+    .modal .actions { margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; }
+    .msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
+    .msg.error { color: #c0392b; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="container">
-    <h2>我的简历</h2>
-    <div class="empty" id="empty">
-      简历列表功能开发中（T3）<br>
-      届时将支持：粘贴文本 / 上传 PDF → 管理 → 一键 AI 诊断
+    <div class="head">
+      <h2>我的简历</h2>
+      <button class="btn btn-primary" onclick="openModal()">＋ 新建简历</button>
+    </div>
+    <div class="list" id="list"></div>
+    <div class="empty" id="empty">还没有简历，点击右上角「新建简历」开始<br>支持粘贴文本或上传 PDF（≤ 5MB）</div>
+  </div>
+
+  <div class="overlay" id="overlay">
+    <div class="modal">
+      <h3>新建简历</h3>
+      <label>标题（1–60 字）</label>
+      <input id="f-title" placeholder="例如：后端开发-张三-2026春招">
+      <label>方式</label>
+      <select id="f-mode" onchange="switchMode()">
+        <option value="text">粘贴文本</option>
+        <option value="pdf">上传 PDF</option>
+      </select>
+      <div id="text-area">
+        <label>简历正文（50–10000 字，纯文本）</label>
+        <textarea id="f-text" placeholder="把简历内容粘贴到这里…"></textarea>
+      </div>
+      <div id="pdf-area" style="display:none">
+        <label>选择 PDF 文件</label>
+        <input id="f-file" type="file" accept=".pdf,application/pdf">
+      </div>
+      <div class="msg error" id="m-msg"></div>
+      <div class="actions">
+        <button class="btn" style="background:#e8eef4;color:#41586f" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" id="m-submit" onclick="submitCreate()">保 存</button>
+      </div>
     </div>
   </div>
 
   <script src="/static/app.js"></script>
   <script>
-    (async () => {
+    let resumes = [];
+
+    async function init() {
       if (!getToken()) { location.href = '/static/index.html'; return; }
       try {
-        const me = await api('/auth/me');
-        renderNav(me.username);
-      } catch (e) { /* 401 已由 api() 处理 */ }
-    })();
+        renderNav((await api('/auth/me')).username);
+        await loadList();
+      } catch (e) { /* 401 已处理 */ }
+    }
+
+    async function loadList() {
+      resumes = (await api('/resumes')).items;
+      const list = document.getElementById('list');
+      const empty = document.getElementById('empty');
+      empty.style.display = resumes.length ? 'none' : 'block';
+      list.innerHTML = resumes.map(r => `
+        <div class="item" onclick="location.href='/static/resume.html?id=${r.id}'">
+          <span class="badge">${r.source === 'pdf' ? 'PDF' : '文本'}</span>
+          <span class="title">${escapeHtml(r.title)}</span>
+          <span class="meta">${r.text_len} 字 · ${r.created_at.slice(0, 10)}</span>
+          <button class="btn btn-danger" onclick="removeResume(event, ${r.id})">删除</button>
+        </div>`).join('');
+    }
+
+    function openModal() {
+      document.getElementById('overlay').classList.add('open');
+      document.getElementById('m-msg').textContent = '';
+    }
+    function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+
+    function switchMode() {
+      const mode = document.getElementById('f-mode').value;
+      document.getElementById('text-area').style.display = mode === 'text' ? 'block' : 'none';
+      document.getElementById('pdf-area').style.display = mode === 'pdf' ? 'block' : 'none';
+    }
+
+    async function submitCreate() {
+      const msg = document.getElementById('m-msg');
+      const title = document.getElementById('f-title').value.trim();
+      const mode = document.getElementById('f-mode').value;
+      msg.textContent = '';
+      try {
+        if (mode === 'text') {
+          const text = document.getElementById('f-text').value;
+          await api('/resumes', { method: 'POST', body: { title, text } });
+        } else {
+          const file = document.getElementById('f-file').files[0];
+          if (!file) throw new Error('请选择 PDF 文件');
+          const fd = new FormData();
+          fd.append('file', file);
+          fd.append('title', title);
+          await api('/resumes/upload', { method: 'POST', formData: fd });
+        }
+        closeModal();
+        await loadList();
+      } catch (e) {
+        msg.textContent = e.message;
+      }
+    }
+
+    async function removeResume(ev, id) {
+      ev.stopPropagation();
+      if (!confirm('确定删除这份简历吗？关联的诊断记录将无法查看。')) return;
+      await api('/resumes/' + id, { method: 'DELETE' });
+      await loadList();
+    }
+
+    function escapeHtml(s) {
+      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+    }
+
+    init();
   </script>
 </body>
 </html>

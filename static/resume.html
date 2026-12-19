@@ -1,0 +1,74 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>简历详情 · AI 简历门诊</title>
+  <style>
+    * { margin: 0; padding: 0; box-sizing: border-box; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; background: #f2f6fa; color: #22303e; }
+    #nav { display: flex; align-items: center; gap: 18px; background: #1e3a5f; color: #fff; padding: 14px 32px; }
+    #nav a { color: #cfe0f0; text-decoration: none; font-size: 14px; }
+    #nav a:hover { color: #fff; }
+    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
+    .nav-user { margin-left: auto; font-size: 14px; color: #9fc3e8; }
+    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
+    .back { font-size: 13px; color: #5b7089; text-decoration: none; }
+    .back:hover { color: #2d6cb5; }
+    .head { display: flex; align-items: center; gap: 14px; margin: 16px 0 22px; }
+    h2 { font-size: 22px; flex: 1; }
+    .badge { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #e8f1fa; color: #2d6cb5; }
+    .btn { border: none; border-radius: 8px; padding: 11px 22px; font-size: 14px; cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #2d6cb5; color: #fff; }
+    .btn-primary:hover { background: #1e5a9e; }
+    .btn-primary:disabled { background: #a9bdd2; cursor: not-allowed; }
+    .card { background: #fff; border: 1px solid #e1e9f0; border-radius: 12px; padding: 24px 28px; }
+    .card h4 { font-size: 14px; color: #5b7089; margin-bottom: 12px; font-weight: 600; }
+    pre.text { white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.9; color: #3a4b5c; }
+    .hint { margin-top: 24px; font-size: 13px; color: #8ba0b5; text-align: center; }
+  </style>
+</head>
+<body>
+  <div id="nav"></div>
+  <div class="container">
+    <a class="back" href="/static/resumes.html">← 返回列表</a>
+    <div class="head">
+      <h2 id="title">加载中…</h2>
+      <span class="badge" id="badge"></span>
+      <button class="btn btn-primary" id="analyze-btn" disabled onclick="analyze()">开始 AI 诊断</button>
+    </div>
+    <div class="card">
+      <h4>简历正文（<span id="meta"></span>）</h4>
+      <pre class="text" id="raw"></pre>
+    </div>
+    <div class="hint">AI 诊断与 STAR 改写将在 T4 / T5 上线，敬请期待</div>
+  </div>
+
+  <script src="/static/app.js"></script>
+  <script>
+    const rid = new URLSearchParams(location.search).get('id');
+
+    async function init() {
+      if (!getToken()) { location.href = '/static/index.html'; return; }
+      if (!rid) { location.href = '/static/resumes.html'; return; }
+      try {
+        renderNav((await api('/auth/me')).username);
+        const r = await api('/resumes/' + rid);
+        document.getElementById('title').textContent = r.title;
+        document.getElementById('badge').textContent = r.source === 'pdf' ? 'PDF 上传' : '粘贴文本';
+        document.getElementById('meta').textContent = r.raw_text.length + ' 字 · ' + r.created_at.slice(0, 16).replace('T', ' ');
+        document.getElementById('raw').textContent = r.raw_text;
+        document.getElementById('analyze-btn').disabled = false;
+      } catch (e) {
+        if (e.status === 404) { alert('简历不存在'); location.href = '/static/resumes.html'; }
+      }
+    }
+
+    async function analyze() {
+      alert('AI 诊断功能将在 T4 上线');
+    }
+
+    init();
+  </script>
+</body>
+</html>

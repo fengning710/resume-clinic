@@ -104,7 +104,8 @@ CREATE TABLE IF NOT EXISTS suggestions (
 | POST | /api/auth/register | 注册 | `{username, password}` | `{token, username}` |
 | POST | /api/auth/login | 登录 | `{username, password}` | `{token, username}` |
 | GET | /api/resumes | 我的简历列表 | — | `{items: [...]}` |
-| POST | /api/resumes | 新建简历 | JSON `{title, text}` 或 multipart（PDF 文件） | `{id, title}` |
+| POST | /api/resumes | 新建简历（粘贴文本） | JSON `{title, text}` | `{id, title}` |
+| POST | /api/resumes/upload | 上传简历（PDF） | multipart `file` + `title` | `{id, title}` |
 | GET | /api/resumes/{id} | 简历详情 | — | `{id, title, raw_text, ...}` |
 | DELETE | /api/resumes/{id} | 删除简历 | — | `{ok: true}` |
 | POST | /api/resumes/{id}/analyze | 发起 AI 诊断 | — | `{analysis_id}` |
