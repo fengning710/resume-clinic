@@ -11,6 +11,7 @@ from app.routers import ai as ai_router
 from app.routers import analyses as analyses_router
 from app.routers import auth as auth_router
 from app.routers import resumes as resumes_router
+from app.routers import suggestions as suggestions_router
 
 
 @asynccontextmanager
@@ -24,6 +25,7 @@ app.include_router(auth_router.router)
 app.include_router(resumes_router.router)
 app.include_router(analyses_router.router)
 app.include_router(ai_router.router)
+app.include_router(suggestions_router.router)
 
 
 @app.get("/health")
