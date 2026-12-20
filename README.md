@@ -53,5 +53,3 @@ scripts/    first_deploy.sh 首次部署 / 幂等重部署
 spec.md     需求、数据模型、接口契约、验收标准、任务清单
 AI_LOG.md   Vibe Coding 过程记录（含 AI 翻车证据）
 ```
-
-<!-- rollback drill marker: this commit will be reverted -->
