@@ -6,75 +6,120 @@
   <title>简历详情 · AI 简历门诊</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; background: #f2f6fa; color: #22303e; }
-    #nav { display: flex; align-items: center; gap: 18px; background: #1e3a5f; color: #fff; padding: 14px 32px; }
-    #nav a { color: #cfe0f0; text-decoration: none; font-size: 14px; }
-    #nav a:hover { color: #fff; }
-    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
-    .nav-user { margin-left: auto; font-size: 14px; color: #9fc3e8; }
-    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh;
+           background: #F4F8F5; color: #22303e; }
+    #nav { display: flex; align-items: center; gap: 22px; background: #EAF5F0;
+           border-bottom: 1px solid #D8E8E1; padding: 13px 36px; position: sticky; top: 0; z-index: 20; }
+    #nav a { color: #42635A; text-decoration: none; font-size: 14px; }
+    #nav a:hover { color: #2E7D63; }
+    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; color: #2E7D63 !important; }
+    .nav-user { margin-left: auto; font-size: 14px; color: #6B8C82; }
+
+    .container { max-width: 1020px; margin: 30px auto 60px; padding: 0 20px; }
     .back { font-size: 13px; color: #5b7089; text-decoration: none; }
-    .back:hover { color: #2d6cb5; }
-    .head { display: flex; align-items: center; gap: 14px; margin: 16px 0 22px; }
-    h2 { font-size: 22px; flex: 1; }
-    .badge { font-size: 11px; padding: 3px 10px; border-radius: 999px; background: #e8f1fa; color: #2d6cb5; }
-    .btn { border: none; border-radius: 8px; padding: 11px 22px; font-size: 14px; cursor: pointer; font-weight: 600; }
-    .btn-primary { background: #2d6cb5; color: #fff; }
-    .btn-primary:hover { background: #1e5a9e; }
-    .btn-primary:disabled { background: #a9bdd2; cursor: not-allowed; }
-    .card { background: #fff; border: 1px solid #e1e9f0; border-radius: 12px; padding: 24px 28px; }
-    .card h4 { font-size: 14px; color: #5b7089; margin-bottom: 12px; font-weight: 600; }
-    pre.text { white-space: pre-wrap; font-family: inherit; font-size: 14px; line-height: 1.9; color: #3a4b5c; }
-    .hint { margin-top: 24px; font-size: 13px; color: #8ba0b5; text-align: center; }
+    .back:hover { color: #2E7D63; }
+
+    .head-card { background: linear-gradient(120deg, #E4F2EC 0%, #D6ECE2 100%);
+                 border: 1px solid #CFE6DB; border-radius: 16px; padding: 26px 30px;
+                 margin: 16px 0 22px; display: flex; align-items: center; gap: 18px; flex-wrap: wrap; }
+    .head-card h2 { font-size: 22px; flex: 1; min-width: 200px; color: #1F3B34; }
+    .head-badges { display: flex; gap: 10px; flex-wrap: wrap; width: 100%; margin-top: 4px; }
+    .hbadge { font-size: 12px; background: #fff; border: 1px solid #CFE6DB;
+              color: #2E7D63; border-radius: 999px; padding: 4px 14px; }
+    .btn { border: none; border-radius: 999px; padding: 12px 26px; font-size: 14px;
+           cursor: pointer; font-weight: 600; }
+    .btn-light { background: #3FAE8C; color: #fff; }
+    .btn-light:hover { background: #35997C; }
+    .btn-light:disabled { opacity: .65; cursor: not-allowed; }
+    .btn-ghost2 { background: #fff; border: 1px solid #CFE6DB; color: #2E7D63; }
+
+    .layout { display: grid; grid-template-columns: 1fr 280px; gap: 20px; align-items: start; }
+    .card { background: #fff; border: 1px solid #DCE8E2; border-radius: 14px; padding: 24px 28px; }
+    .card h4 { font-size: 14px; color: #5b7089; margin-bottom: 14px; font-weight: 600;
+               display: flex; align-items: center; gap: 8px; }
+    pre.text { white-space: pre-wrap; font-family: inherit; font-size: 14px;
+               line-height: 2; color: #3a4b5c; background: #FAFCFA;
+               border: 1px solid #E4EFE9; border-radius: 10px; padding: 18px 20px;
+               max-height: 520px; overflow-y: auto; }
+
+    .tips h4 { margin-bottom: 12px; }
+    .tip-item { display: flex; gap: 10px; padding: 12px 0; border-bottom: 1px dashed #E4EFE9;
+                font-size: 13px; color: #41586f; line-height: 1.8; }
+    .tip-item:last-child { border-bottom: none; }
+    .tip-item .ico { flex-shrink: 0; }
+    .tips .mini { background: #F4FAF7; border: 1px solid #E4EFE9; border-radius: 10px;
+                  padding: 12px 14px; margin-top: 14px; font-size: 12px; color: #5b7089; line-height: 1.8; }
+    .mini b { color: #2E7D63; }
+
+    @media (max-width: 860px) { .layout { grid-template-columns: 1fr; } }
   </style>
 </head>
 <body>
   <div id="nav"></div>
   <div class="container">
-    <a class="back" href="/static/resumes.html">← 返回列表</a>
-    <div class="head">
+    <a class="back" href="resumes.html">← 返回列表</a>
+
+    <div class="head-card">
       <h2 id="title">加载中…</h2>
-      <span class="badge" id="badge"></span>
-      <button class="btn btn-primary" id="analyze-btn" disabled onclick="analyze()">开始 AI 诊断</button>
+      <button class="btn btn-light" id="analyze-btn" disabled onclick="analyze()">🔍 开始 AI 诊断</button>
+      <button class="btn btn-ghost2" onclick="history.back()">返回</button>
+      <div class="head-badges" id="badges"></div>
     </div>
-    <div class="card">
-      <h4>简历正文（<span id="meta"></span>）</h4>
-      <pre class="text" id="raw"></pre>
+
+    <div class="layout">
+      <div class="card">
+        <h4>📄 简历正文 <span id="wordcount" style="font-weight:400;color:#8ba0b5"></span></h4>
+        <pre class="text" id="raw"></pre>
+      </div>
+
+      <div class="card tips">
+        <h4>💡 AI 诊断小贴士</h4>
+        <div class="tip-item"><span class="ico">📊</span><span><b>量化一切</b>：数字最抓眼球——百分比、金额、规模、时长都行</span></div>
+        <div class="tip-item"><span class="ico">🎯</span><span><b>动词开头</b>：主导 / 设计 / 落地，避免「参与」「协助」开头的弱句</span></div>
+        <div class="tip-item"><span class="ico">🧩</span><span><b>对齐 JD</b>：把目标岗位的关键词自然写进技能与项目描述</span></div>
+        <div class="tip-item"><span class="ico">⭐</span><span><b>STAR 法则</b>：背景 → 任务 → 动作 → 结果，结果一定要有</span></div>
+        <div class="mini">
+          <b>为什么反复诊断？</b><br>每采纳一批建议就生成新版本再诊断一次，看分数走势——进步看得见。
+        </div>
+      </div>
     </div>
-    <div class="hint">诊断完成后自动跳转报告页；AI 不可用时自动降级为规则检查</div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="app.js"></script>
+
   <script>
-    const rid = new URLSearchParams(location.search).get('id');
+    const rid = new URLSearchParams(location.search).get("id");
 
     async function init() {
-      if (!getToken()) { location.href = '/static/index.html'; return; }
-      if (!rid) { location.href = '/static/resumes.html'; return; }
+      if (!getToken()) { location.href = "index.html"; return; }
+      if (!rid) { location.href = "resumes.html"; return; }
       try {
-        renderNav((await api('/auth/me')).username);
-        const r = await api('/resumes/' + rid);
-        document.getElementById('title').textContent = r.title;
-        document.getElementById('badge').textContent = r.source === 'pdf' ? 'PDF 上传' : '粘贴文本';
-        document.getElementById('meta').textContent = r.raw_text.length + ' 字 · ' + r.created_at.slice(0, 16).replace('T', ' ');
-        document.getElementById('raw').textContent = r.raw_text;
-        document.getElementById('analyze-btn').disabled = false;
+        renderNav((await api("/auth/me")).username);
+        const r = await api("/resumes/" + rid);
+        document.getElementById("title").textContent = r.title;
+        document.getElementById("badges").innerHTML = `
+          <span class="hbadge">${r.source === "pdf" ? "📄 PDF 上传" : r.source === "docx" ? "📃 Word 文档" : "📝 粘贴文本"}</span>
+          <span class="hbadge">约 ${r.raw_text.length} 字</span>
+          <span class="hbadge">🕐 创建于 ${escapeHtml(fmtDate(r.created_at))}</span>`;
+        document.getElementById("wordcount").textContent = `共 ${r.raw_text.length} 字 · 预计阅读 1 分钟`;
+        document.getElementById("raw").textContent = r.raw_text;
+        document.getElementById("analyze-btn").disabled = false;
       } catch (e) {
-        if (e.status === 404) { alert('简历不存在'); location.href = '/static/resumes.html'; }
+        if (e.status === 404) { alert("简历不存在"); location.href = "resumes.html"; }
       }
     }
 
     async function analyze() {
-      const btn = document.getElementById('analyze-btn');
+      const btn = document.getElementById("analyze-btn");
       btn.disabled = true;
-      btn.textContent = 'AI 诊断中…（约 10–30 秒）';
+      btn.textContent = "⏳ AI 诊断中…（10–30 秒）";
       try {
-        const r = await api(`/resumes/${rid}/analyze`, { method: 'POST' });
-        location.href = `/static/report.html?id=${r.analysis_id}`;
+        const r = await api(`/resumes/${rid}/analyze`, { method: "POST" });
+        location.href = `report.html?id=${r.analysis_id}`;
       } catch (e) {
-        alert('诊断失败：' + e.message);
+        alert("诊断失败：" + e.message);
         btn.disabled = false;
-        btn.textContent = '开始 AI 诊断';
+        btn.textContent = "🔍 开始 AI 诊断";
       }
     }
 

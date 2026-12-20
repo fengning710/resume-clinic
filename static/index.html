@@ -6,52 +6,39 @@
   <title>AI 简历门诊 · 登录</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body {
-      font-family: "Microsoft YaHei", "PingFang SC", sans-serif;
-      min-height: 100vh;
-      display: flex; align-items: center; justify-content: center;
-      background: linear-gradient(135deg, #1e3a5f 0%, #2d5a88 100%);
-      color: #fff;
-    }
-    .card {
-      background: rgba(255, 255, 255, 0.08);
-      backdrop-filter: blur(10px);
-      border: 1px solid rgba(255, 255, 255, 0.15);
-      border-radius: 16px;
-      padding: 40px 48px;
-      width: 420px;
-    }
-    h1 { font-size: 26px; text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
-    .tag {
-      display: block; text-align: center; font-size: 13px; color: #9fc3e8; margin-bottom: 26px;
-    }
-    .tabs { display: flex; margin-bottom: 20px; border-radius: 8px; overflow: hidden; }
-    .tabs button {
-      flex: 1; padding: 10px 0; border: none; cursor: pointer; font-size: 15px;
-      background: rgba(255,255,255,0.1); color: #cfe0f0;
-    }
-    .tabs button.active { background: #4a90d9; color: #fff; font-weight: 600; }
-    label { display: block; font-size: 13px; color: #a8c6e4; margin: 14px 0 6px; }
-    input {
-      width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid rgba(255,255,255,0.25);
-      background: rgba(255,255,255,0.12); color: #fff; font-size: 15px; outline: none;
-    }
-    input:focus { border-color: #4a90d9; }
-    input::placeholder { color: #8fb0d0; }
-    button.submit {
-      width: 100%; margin-top: 22px; padding: 12px 0; border: none; border-radius: 8px;
-      background: #4a90d9; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer;
-    }
-    button.submit:disabled { opacity: 0.6; cursor: not-allowed; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh;
+           display: flex; align-items: center; justify-content: center;
+           background: linear-gradient(120deg, #E4F2EC 0%, #D3EAE0 100%); color: #22303e; }
+    .card { background: #fff; border: 1px solid #DCE8E2; border-radius: 18px;
+            padding: 40px 46px; width: 440px; box-shadow: 0 8px 28px rgba(63,174,140,.12); }
+    h1 { font-size: 26px; color: #2E7D63; text-align: center; margin-bottom: 6px; letter-spacing: 1px; }
+    .tag { display: block; text-align: center; font-size: 13px; color: #6B8C82; margin-bottom: 24px; }
+
+    .tabs { display: flex; margin-bottom: 20px; border-radius: 10px; overflow: hidden;
+            background: #EAF5F0; }
+    .tabs button { flex: 1; padding: 10px 0; border: none; cursor: pointer; font-size: 15px;
+                   background: transparent; color: #5F8A7C; }
+    .tabs button.active { background: #3FAE8C; color: #fff; font-weight: 600; }
+
+    label { display: block; font-size: 13px; color: #5b7089; margin: 14px 0 6px; }
+    input { width: 100%; padding: 11px 14px; border-radius: 8px; border: 1px solid #CFE6DB;
+            background: #FAFCFA; color: #22303e; font-size: 15px; outline: none; }
+    input:focus { border-color: #3FAE8C; background: #fff; }
+    input::placeholder { color: #9db8ae; }
+    button.submit { width: 100%; margin-top: 22px; padding: 12px 0; border: none; border-radius: 10px;
+                    background: #3FAE8C; color: #fff; font-size: 16px; font-weight: 600; cursor: pointer; }
+    button.submit:hover { background: #35997C; }
+    button.submit:disabled { opacity: .6; cursor: not-allowed; }
     .msg { min-height: 20px; margin-top: 14px; font-size: 13px; text-align: center; }
-    .msg.error { color: #ff9d9d; }
-    .msg.ok { color: #9fe8b8; }
-    .footer { margin-top: 24px; font-size: 12px; color: #7a9cc0; text-align: center; line-height: 1.8; }
+    .msg.error { color: #C4574E; }
+    .msg.ok { color: #2E7D63; }
+    .footer { margin-top: 24px; font-size: 12px; color: #8ba0b5; text-align: center; line-height: 1.9;
+              border-top: 1px dashed #DCE8E2; padding-top: 16px; }
   </style>
 </head>
 <body>
   <div class="card">
-    <h1>AI 简历门诊</h1>
+    <h1>🩺 AI 简历门诊</h1>
     <span class="tag">resume-clinic · 为你的简历做一次全面体检</span>
 
     <div class="tabs">

@@ -6,134 +6,343 @@
   <title>我的简历 · AI 简历门诊</title>
   <style>
     * { margin: 0; padding: 0; box-sizing: border-box; }
-    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh; background: #f2f6fa; color: #22303e; }
-    #nav { display: flex; align-items: center; gap: 18px; background: #1e3a5f; color: #fff; padding: 14px 32px; }
-    #nav a { color: #cfe0f0; text-decoration: none; font-size: 14px; }
-    #nav a:hover { color: #fff; }
-    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; }
-    .nav-user { margin-left: auto; font-size: 14px; color: #9fc3e8; }
-    .container { max-width: 860px; margin: 36px auto; padding: 0 20px; }
-    .head { display: flex; align-items: center; justify-content: space-between; margin-bottom: 20px; }
-    h2 { font-size: 22px; }
-    .btn { border: none; border-radius: 8px; padding: 10px 20px; font-size: 14px; cursor: pointer; font-weight: 600; }
-    .btn-primary { background: #2d6cb5; color: #fff; }
-    .btn-primary:hover { background: #1e5a9e; }
-    .btn-danger { background: none; color: #c0392b; font-weight: 400; padding: 4px 8px; }
-    .empty { background: #fff; border: 1px dashed #b9c8d6; border-radius: 12px; padding: 48px; text-align: center; color: #7a8ba0; font-size: 15px; line-height: 2; }
-    .list { display: flex; flex-direction: column; gap: 12px; }
-    .item { background: #fff; border: 1px solid #e1e9f0; border-radius: 12px; padding: 18px 22px; display: flex; align-items: center; gap: 14px; cursor: pointer; transition: box-shadow .15s; }
-    .item:hover { box-shadow: 0 2px 10px rgba(30,58,95,.1); }
-    .item .title { font-size: 16px; font-weight: 600; flex: 1; }
-    .item .meta { font-size: 12px; color: #8ba0b5; }
-    .badge { font-size: 11px; padding: 2px 8px; border-radius: 999px; background: #e8f1fa; color: #2d6cb5; }
-    .overlay { position: fixed; inset: 0; background: rgba(20,35,55,.45); display: none; align-items: center; justify-content: center; z-index: 10; }
+    body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; min-height: 100vh;
+           background: #F4F8F5; color: #22303e; }
+    #nav { display: flex; align-items: center; gap: 22px; background: #EAF5F0;
+           border-bottom: 1px solid #D8E8E1; padding: 13px 36px; position: sticky; top: 0; z-index: 20; }
+    #nav a { color: #42635A; text-decoration: none; font-size: 14px; }
+    #nav a:hover { color: #2E7D63; }
+    .nav-brand { font-size: 18px; font-weight: 700; letter-spacing: 1px; color: #2E7D63 !important; }
+    .nav-user { margin-left: auto; font-size: 14px; color: #6B8C82; }
+
+    .hero { background: linear-gradient(120deg, #E4F2EC 0%, #D3EAE0 100%);
+            padding: 32px 0 54px; }
+    .hero-inner { max-width: 960px; margin: 0 auto; padding: 0 20px; }
+    .hero h2 { font-size: 24px; margin-bottom: 6px; color: #1F3B34; }
+    .hero p { font-size: 13px; color: #5F8A7C; }
+    .hero .tip { margin-top: 12px; display: inline-block; font-size: 12px; color: #2E7D63;
+                 background: #fff; border: 1px solid #CFE6DB; border-radius: 999px; padding: 5px 14px; }
+
+    .stats { max-width: 960px; margin: -30px auto 0; padding: 0 20px; display: grid;
+             grid-template-columns: repeat(4, 1fr); gap: 14px; }
+    .stat { background: #fff; border-radius: 14px; padding: 18px 20px;
+            box-shadow: 0 3px 12px rgba(63,174,140,.10); border-top: 3px solid #3FAE8C; }
+    .stat:nth-child(2) { border-top-color: #E7B657; }
+    .stat:nth-child(3) { border-top-color: #2E7D63; }
+    .stat:nth-child(4) { border-top-color: #8FCDB6; }
+    .stat .num { font-size: 30px; font-weight: 800; color: #1F3B34; }
+    .stat .lbl { font-size: 12px; color: #8ba0b5; margin-top: 4px; }
+
+    .container { max-width: 960px; margin: 26px auto 60px; padding: 0 20px; }
+    .toolbar { display: flex; gap: 12px; align-items: center; margin-bottom: 18px; }
+    .toolbar h3 { font-size: 18px; margin-right: auto; color: #1F3B34; }
+    .search { width: 240px; padding: 10px 14px; border: 1px solid #CFE6DB; border-radius: 999px;
+              font-size: 13px; outline: none; background: #fff; }
+    .search:focus { border-color: #3FAE8C; }
+    .btn { border: none; border-radius: 999px; padding: 10px 22px; font-size: 14px;
+           cursor: pointer; font-weight: 600; }
+    .btn-primary { background: #3FAE8C; color: #fff; }
+    .btn-primary:hover { background: #35997C; }
+    .btn-danger { background: none; color: #C4574E; font-weight: 400; padding: 6px 10px; }
+    .btn-ghost { background: #EAF5F0; color: #2E7D63; padding: 6px 14px; font-size: 12px; font-weight: 600; }
+
+    .empty { background: #fff; border: 1px dashed #B5D4C8; border-radius: 14px;
+             padding: 56px; text-align: center; color: #7a948b; font-size: 15px; line-height: 2; }
+
+    .item { background: #fff; border: 1px solid #DCE8E2; border-radius: 14px;
+            padding: 20px 24px; margin-bottom: 14px; display: flex; align-items: center;
+            gap: 16px; transition: box-shadow .15s, transform .15s; }
+    .item:hover { box-shadow: 0 6px 18px rgba(63,174,140,.14); transform: translateY(-2px); }
+    .icon { width: 46px; height: 46px; border-radius: 12px; display: flex; align-items: center;
+            justify-content: center; font-size: 22px; flex-shrink: 0; }
+    .icon-pdf { background: #FBEAE8; color: #C4574E; }
+    .icon-txt { background: #E7F3EE; color: #2E7D63; }
+    .icon-docx { background: #E8F0FA; color: #2D62B5; }
+    .mid { flex: 1; min-width: 0; }
+    .mid .title { font-size: 16px; font-weight: 700; margin-bottom: 5px; }
+    .mid .meta { font-size: 12px; color: #8ba0b5; display: flex; gap: 14px; flex-wrap: wrap; }
+    .badge { font-size: 11px; padding: 2px 10px; border-radius: 999px; font-weight: 600; }
+    .badge-pdf { background: #FBEAE8; color: #C4574E; }
+    .badge-txt { background: #E7F3EE; color: #2E7D63; }
+    .badge-docx { background: #E8F0FA; color: #2D62B5; }
+    .score-chip { font-size: 12px; font-weight: 700; padding: 3px 12px; border-radius: 999px; }
+    .score-good { background: #E7F3EE; color: #2E7D63; }
+    .score-mid { background: #FBF3E3; color: #B07D2B; }
+    .score-low { background: #FBEAE8; color: #C4574E; }
+    .actions { display: flex; gap: 8px; flex-shrink: 0; }
+
+    .overlay { position: fixed; inset: 0; background: rgba(31,59,52,.35);
+               display: none; align-items: center; justify-content: center; z-index: 30; }
     .overlay.open { display: flex; }
-    .modal { background: #fff; border-radius: 14px; width: 520px; max-width: 92vw; padding: 28px 32px; max-height: 90vh; overflow-y: auto; }
-    .modal h3 { margin-bottom: 16px; }
+    .modal { background: #fff; border-radius: 16px; width: 540px; max-width: 92vw;
+             padding: 30px 34px; max-height: 90vh; overflow-y: auto; }
+    .modal h3 { margin-bottom: 4px; color: #1F3B34; }
+    .modal .sub { font-size: 12px; color: #8ba0b5; margin-bottom: 14px; }
     .modal label { display: block; font-size: 13px; color: #5b7089; margin: 14px 0 6px; }
     .modal input, .modal textarea, .modal select {
-      width: 100%; padding: 10px 12px; border: 1px solid #ccd8e2; border-radius: 8px; font-size: 14px; font-family: inherit;
-    }
-    .modal textarea { height: 180px; resize: vertical; }
+      width: 100%; padding: 10px 12px; border: 1px solid #CFE6DB; border-radius: 8px;
+      font-size: 14px; font-family: inherit; }
+    .modal input:focus, .modal textarea:focus, .modal select:focus { border-color: #3FAE8C; outline: none; }
+    .modal textarea { height: 170px; resize: vertical; }
     .modal .actions { margin-top: 20px; display: flex; gap: 10px; justify-content: flex-end; }
+    .radio-group { display: flex; gap: 10px; }
+    .radio-opt { flex: 1; display: flex; align-items: center; gap: 8px; padding: 11px 14px;
+                 border: 1px solid #CFE6DB; border-radius: 10px; font-size: 14px;
+                 color: #41586f; cursor: pointer; transition: border-color .15s, background .15s; }
+    .radio-opt:hover { background: #F4FAF7; }
+    .radio-opt:has(input:checked) { border-color: #3FAE8C; background: #F0F9F4;
+                                    color: #2E7D63; font-weight: 600; }
+    .radio-opt input { accent-color: #3FAE8C; width: 16px; height: 16px; margin: 0; }
     .msg { margin-top: 12px; font-size: 13px; min-height: 18px; }
-    .msg.error { color: #c0392b; }
+    .msg.error { color: #C4574E; }
+
+    .dropzone { border: 2px dashed #B5D4C8; border-radius: 12px; background: #F7FBF9;
+                padding: 26px 18px; text-align: center; cursor: pointer;
+                transition: border-color .15s, background .15s; }
+    .dropzone:hover { border-color: #3FAE8C; background: #F0F8F5; }
+    .dropzone.dragover { border-color: #3FAE8C; background: #E7F3EE; }
+    .dropzone.ready { border-color: #3FAE8C; background: #F0F9F4; border-style: solid; }
+    .dropzone.invalid { border-color: #C4574E; background: #FDF1F0; }
+    .dz-icon { font-size: 30px; margin-bottom: 6px; }
+    .dz-main { font-size: 14px; color: #2E7D63; font-weight: 600; }
+    .dz-sub { font-size: 12px; color: #8ba0b5; margin-top: 4px; }
+    .dropzone.invalid .dz-main { color: #C4574E; }
   </style>
 </head>
 <body>
   <div id="nav"></div>
+
+  <div class="hero">
+    <div class="hero-inner">
+      <h2 id="welcome">你好，加载中…</h2>
+      <p>简历是求职的敲门砖，让 AI 帮你把它打磨到最好</p>
+      <span class="tip">💡 建议：每改一版就做一次诊断，对比得分变化</span>
+    </div>
+  </div>
+
+  <div class="stats">
+    <div class="stat"><div class="num" id="st-count">-</div><div class="lbl">我的简历</div></div>
+    <div class="stat"><div class="num" id="st-analyzed">-</div><div class="lbl">已诊断次数</div></div>
+    <div class="stat"><div class="num" id="st-avg">-</div><div class="lbl">平均得分</div></div>
+    <div class="stat"><div class="num" id="st-adopted">-</div><div class="lbl">已采纳建议</div></div>
+  </div>
+
   <div class="container">
-    <div class="head">
-      <h2>我的简历</h2>
+    <div class="toolbar">
+      <h3>简历库</h3>
+      <input class="search" id="q" placeholder="🔍 按标题搜索…" oninput="renderList()">
       <button class="btn btn-primary" onclick="openModal()">＋ 新建简历</button>
     </div>
-    <div class="list" id="list"></div>
-    <div class="empty" id="empty">还没有简历，点击右上角「新建简历」开始<br>支持粘贴文本或上传 PDF（≤ 5MB）</div>
+    <div id="list"></div>
+    <div class="empty" id="empty" style="display:none">
+      没有匹配的简历 🤔<br>试试清空搜索词，或点击右上角「新建简历」
+    </div>
   </div>
 
   <div class="overlay" id="overlay">
     <div class="modal">
       <h3>新建简历</h3>
+      <div class="sub">支持粘贴文本或上传 PDF（≤ 5MB），保存后可随时发起 AI 诊断</div>
       <label>标题（1–60 字）</label>
       <input id="f-title" placeholder="例如：后端开发-张三-2026春招">
       <label>方式</label>
-      <select id="f-mode" onchange="switchMode()">
-        <option value="text">粘贴文本</option>
-        <option value="pdf">上传 PDF</option>
-      </select>
+      <div class="radio-group">
+        <label class="radio-opt">
+          <input type="radio" name="f-mode" value="text" checked onchange="switchMode()">
+          <span>📝 粘贴文本</span>
+        </label>
+        <label class="radio-opt">
+          <input type="radio" name="f-mode" value="pdf" onchange="switchMode()">
+          <span>📄 上传 PDF</span>
+        </label>
+      </div>
       <div id="text-area">
         <label>简历正文（50–10000 字，纯文本）</label>
         <textarea id="f-text" placeholder="把简历内容粘贴到这里…"></textarea>
       </div>
       <div id="pdf-area" style="display:none">
         <label>选择 PDF 文件</label>
-        <input id="f-file" type="file" accept=".pdf,application/pdf">
+        <div id="dropzone" class="dropzone"
+             onclick="document.getElementById('f-file').click()">
+          <div class="dz-icon">📄</div>
+          <div class="dz-main" id="dz-main">将 PDF 拖到此处，或点击选择文件</div>
+          <div class="dz-sub" id="dz-sub">支持 ≤ 5MB 的 PDF / Word（.docx）文本型文件</div>
+        </div>
+        <input id="f-file" type="file" accept=".pdf,application/pdf" style="display:none"
+               onchange="onPickFile(this.files)">
       </div>
       <div class="msg error" id="m-msg"></div>
       <div class="actions">
-        <button class="btn" style="background:#e8eef4;color:#41586f" onclick="closeModal()">取消</button>
-        <button class="btn btn-primary" id="m-submit" onclick="submitCreate()">保 存</button>
+        <button class="btn" style="background:#EAF5F0;color:#2E7D63" onclick="closeModal()">取消</button>
+        <button class="btn btn-primary" onclick="submitCreate()">保 存</button>
       </div>
     </div>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="app.js"></script>
+
   <script>
     let resumes = [];
 
     async function init() {
-      if (!getToken()) { location.href = '/static/index.html'; return; }
-      try {
-        renderNav((await api('/auth/me')).username);
-        await loadList();
-      } catch (e) { /* 401 已处理 */ }
+      if (!getToken()) { location.href = "index.html"; return; }
+      renderNav((await api("/auth/me")).username);
+      document.getElementById("welcome").textContent =
+        `你好，${(await api("/auth/me")).username}！今天也要好好打磨简历`;
+      await loadAll();
     }
 
-    async function loadList() {
-      resumes = (await api('/resumes')).items;
-      const list = document.getElementById('list');
-      const empty = document.getElementById('empty');
-      empty.style.display = resumes.length ? 'none' : 'block';
-      list.innerHTML = resumes.map(r => `
-        <div class="item" onclick="location.href='/static/resume.html?id=${r.id}'">
-          <span class="badge">${r.source === 'pdf' ? 'PDF' : '文本'}</span>
-          <span class="title">${escapeHtml(r.title)}</span>
-          <span class="meta">${r.text_len} 字 · ${r.created_at.slice(0, 10)}</span>
-          <button class="btn btn-danger" onclick="removeResume(event, ${r.id})">删除</button>
-        </div>`).join('');
+    async function loadAll() {
+      resumes = (await api("/resumes")).items;
+      let analyzed = 0, total = 0, n = 0, adopted = 0;
+      for (const r of resumes) {
+        if (r.score != null) { analyzed++; total += r.score; n++; }
+        adopted += r.adopted || 0;
+      }
+      document.getElementById("st-count").textContent = resumes.length;
+      document.getElementById("st-analyzed").textContent = analyzed;
+      document.getElementById("st-avg").textContent = n ? Math.round(total / n) : "-";
+      document.getElementById("st-adopted").textContent = adopted;
+      renderList();
+    }
+
+    function scoreClass(s) {
+      if (s == null) return "";
+      if (s >= 75) return "score-good";
+      if (s >= 55) return "score-mid";
+      return "score-low";
+    }
+
+    function renderList() {
+      const kw = (document.getElementById("q").value || "").trim().toLowerCase();
+      const list = resumes.filter((r) => !kw || r.title.toLowerCase().includes(kw));
+      document.getElementById("empty").style.display = list.length ? "none" : "block";
+      document.getElementById("list").innerHTML = list.map((r) => `
+        <div class="item" onclick="location.href='resume.html?id=${r.id}'">
+          <div class="icon ${r.source === "pdf" ? "icon-pdf" : r.source === "docx" ? "icon-docx" : "icon-txt"}">${r.source === "pdf" ? "📄" : r.source === "docx" ? "📃" : "📝"}</div>
+          <div class="mid">
+            <div class="title">${escapeHtml(r.title)}</div>
+            <div class="meta">
+              <span class="badge ${r.source === "pdf" ? "badge-pdf" : r.source === "docx" ? "badge-docx" : "badge-txt"}">${r.source === "pdf" ? "PDF 上传" : r.source === "docx" ? "Word 文档" : "粘贴文本"}</span>
+              <span>${r.text_len} 字</span>
+              <span>创建于 ${escapeHtml(fmtDate(r.created_at))}</span>
+              ${r.score != null ? `<span>最近诊断 ${escapeHtml(fmtDate(r.analyzed_at))}</span>` : "<span>尚未诊断</span>"}
+            </div>
+          </div>
+          ${r.score != null ? `<span class="score-chip ${scoreClass(r.score)}">${r.score} 分</span>` : ""}
+          <div class="actions">
+            <button class="btn btn-ghost" onclick="event.stopPropagation();location.href='resume.html?id=${r.id}'">查看</button>
+            <button class="btn btn-danger" onclick="removeResume(event, ${r.id})">删除</button>
+          </div>
+        </div>`).join("");
     }
 
     function openModal() {
-      document.getElementById('overlay').classList.add('open');
-      document.getElementById('m-msg').textContent = '';
+      document.getElementById("overlay").classList.add("open");
+      document.getElementById("m-msg").textContent = "";
+      resetDropzone();
     }
-    function closeModal() { document.getElementById('overlay').classList.remove('open'); }
+    function closeModal() { document.getElementById("overlay").classList.remove("open"); }
 
+    /* ---------- PDF 拖放区 ---------- */
+    let pickedFile = null;
+    const dz = document.getElementById("dropzone");
+    const dzMain = document.getElementById("dz-main");
+    const dzSub = document.getElementById("dz-sub");
+
+    function resetDropzone() {
+      pickedFile = null;
+      dz.className = "dropzone";
+      dzMain.textContent = "将 PDF 拖到此处，或点击选择文件";
+      dzSub.textContent = "支持 ≤ 5MB 的文本型 PDF";
+    }
+
+    function validateFile(file) {
+      if (!file) return "";
+      if (/\.doc$/.test(file.name)) return ".doc 老格式请先另存为 .docx 或 PDF";
+      if (!/\.(pdf|docx)$/i.test(file.name)) return "仅支持 PDF 或 Word（.docx）文件";
+      if (file.size > 5 * 1024 * 1024) return "文件超过 5MB";
+      return "";
+    }
+
+    function setReady(file) {
+      pickedFile = file;
+      dz.className = "dropzone ready";
+      dzMain.textContent = `📄 ${file.name} · ${(file.size / 1024 / 1024).toFixed(2)} MB · ✓ 已就绪`;
+      dzSub.textContent = "点击可重新选择，或直接保存";
+      // 标题留空时自动用文件名填充
+      if (!document.getElementById("f-title").value.trim()) {
+        document.getElementById("f-title").value = file.name.replace(/\.(pdf|docx)$/i, "");
+      }
+    }
+
+    function setInvalid(file, reason) {
+      pickedFile = null;
+      dz.className = "dropzone invalid";
+      dzMain.textContent = `❌ ${file ? file.name : ""} ${reason}`;
+      dzSub.textContent = "请换一个 PDF 再拖入";
+    }
+
+    function onPickFile(files) {
+      const file = files && files[0];
+      if (!file) { resetDropzone(); return; }
+      const err = validateFile(file);
+      if (err) { setInvalid(file, err); document.getElementById("f-file").value = ""; return; }
+      setReady(file);
+    }
+
+    ["dragenter", "dragover"].forEach((ev) =>
+      dz.addEventListener(ev, (e) => {
+        e.preventDefault(); e.stopPropagation();
+        if (dz.classList.contains("ready")) return;
+        dz.classList.add("dragover");
+        dzMain.textContent = "🫳 松手即可上传";
+      }));
+    dz.addEventListener("dragleave", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      dz.classList.remove("dragover");
+      if (!pickedFile) { dzMain.textContent = "将 PDF 拖到此处，或点击选择文件"; }
+      else setReady(pickedFile);
+    });
+    dz.addEventListener("drop", (e) => {
+      e.preventDefault(); e.stopPropagation();
+      const files = e.dataTransfer && e.dataTransfer.files;
+      if (!files || !files.length) { resetDropzone(); return; }
+      if (files.length > 1) {
+        document.getElementById("m-msg").textContent = "一次只能上传一份简历，已取第一个文件";
+      }
+      const file = files[0];
+      const err = validateFile(file);
+      if (err) { setInvalid(file, err); return; }
+      setReady(file);
+    });
+    // 拖放区外的浏览器默认行为不拦截（拦截会破坏弹窗滚动等），仅区域内处理
+    dz.addEventListener("drop", (e) => e.preventDefault());
     function switchMode() {
-      const mode = document.getElementById('f-mode').value;
-      document.getElementById('text-area').style.display = mode === 'text' ? 'block' : 'none';
-      document.getElementById('pdf-area').style.display = mode === 'pdf' ? 'block' : 'none';
+      const mode = document.querySelector('input[name="f-mode"]:checked').value;
+      document.getElementById("text-area").style.display = mode === "text" ? "block" : "none";
+      document.getElementById("pdf-area").style.display = mode === "pdf" ? "block" : "none";
     }
 
     async function submitCreate() {
-      const msg = document.getElementById('m-msg');
-      const title = document.getElementById('f-title').value.trim();
-      const mode = document.getElementById('f-mode').value;
-      msg.textContent = '';
+      const msg = document.getElementById("m-msg");
+      const title = document.getElementById("f-title").value.trim();
+      const mode = document.getElementById("f-mode").value;
+      msg.textContent = "";
       try {
-        if (mode === 'text') {
-          const text = document.getElementById('f-text').value;
-          await api('/resumes', { method: 'POST', body: { title, text } });
+        if (mode === "text") {
+          const text = document.getElementById("f-text").value;
+          await api("/resumes", { method: "POST", body: { title, text } });
         } else {
-          const file = document.getElementById('f-file').files[0];
-          if (!file) throw new Error('请选择 PDF 文件');
+          const file = pickedFile || document.getElementById("f-file").files[0];
+          if (!file) throw new Error("请选择 PDF 文件");
           const fd = new FormData();
-          fd.append('file', file);
-          fd.append('title', title);
-          await api('/resumes/upload', { method: 'POST', formData: fd });
+          fd.append("file", file);
+          fd.append("title", title);
+          await api("/resumes/upload", { method: "POST", formData: fd });
         }
         closeModal();
-        await loadList();
+        await loadAll();
       } catch (e) {
         msg.textContent = e.message;
       }
@@ -141,17 +350,15 @@
 
     async function removeResume(ev, id) {
       ev.stopPropagation();
-      if (!confirm('确定删除这份简历吗？其诊断记录与改写建议将一并删除。')) return;
+      const r = resumes.find((x) => x.id === id);
+      const title = r ? r.title : "";
+      if (!confirm(`确定删除「${title}」吗？\n其诊断记录与改写建议将一并删除，操作不可恢复。`)) return;
       try {
-        await api('/resumes/' + id, { method: 'DELETE' });
-        await loadList();
+        await api("/resumes/" + id, { method: "DELETE" });
+        await loadAll();
       } catch (e) {
-        alert('删除失败：' + e.message);
+        alert("删除失败：" + e.message);
       }
-    }
-
-    function escapeHtml(s) {
-      return s.replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
     }
 
     init();

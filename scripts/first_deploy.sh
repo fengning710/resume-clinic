@@ -27,6 +27,7 @@ if [ ! -f "$APP_DIR/.env" ]; then
 else
   echo ">> .env 已存在，保持不动"
 fi
+chmod 600 "$APP_DIR/.env"
 
 echo "==> 4/5 写入 systemd 服务"
 cat > /etc/systemd/system/$SERVICE.service <<EOF
