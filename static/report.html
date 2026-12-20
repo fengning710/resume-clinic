@@ -78,6 +78,19 @@
     .state-adopted { color: #2E7D63; } .state-rejected { color: #8ba0b5; }
     .sug-summary { font-size: 13px; color: #5b7089; margin-bottom: 14px; }
     .hint { margin-top: 24px; font-size: 13px; color: #8ba0b5; text-align: center; }
+
+    @media (max-width: 720px) {
+      #nav { padding: 12px 16px; gap: 14px; }
+      .container { padding: 0 16px; margin-bottom: 44px; }
+      .card { padding: 20px 18px; }
+      .top { gap: 20px; }
+      .score-wrap { width: 120px; height: 120px; margin: 0 auto; }
+      .score-wrap svg { width: 120px; height: 120px; }
+      .score-num b { font-size: 34px; }
+      .summary { min-width: 0; width: 100%; }
+      .sug .compare { flex-direction: column; }
+      .sug .actions { flex-wrap: wrap; }
+    }
   </style>
 </head>
 <body>
@@ -88,7 +101,7 @@
     <div class="card">
       <div class="top">
         <div class="score-wrap">
-          <svg width="150" height="150">
+          <svg width="150" height="150" viewBox="0 0 150 150">
             <circle cx="75" cy="75" r="64" fill="none" stroke="#E4EFE9" stroke-width="14"/>
             <circle id="ring" cx="75" cy="75" r="64" fill="none" stroke="#3FAE8C" stroke-width="14"
                     stroke-linecap="round" stroke-dasharray="0 999"/>
