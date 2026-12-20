@@ -178,11 +178,11 @@
         <textarea id="f-text" placeholder="把简历内容粘贴到这里…"></textarea>
       </div>
       <div id="pdf-area" style="display:none">
-        <label>选择 PDF 文件</label>
+        <label>上传文件（PDF / Word）</label>
         <div id="dropzone" class="dropzone"
              onclick="document.getElementById('f-file').click()">
           <div class="dz-icon">📄</div>
-          <div class="dz-main" id="dz-main">将 PDF 拖到此处，或点击选择文件</div>
+          <div class="dz-main" id="dz-main">将 PDF / Word 文件拖到此处，或点击选择文件</div>
           <div class="dz-sub" id="dz-sub">支持 ≤ 5MB 的 PDF / Word（.docx）文本型文件</div>
         </div>
         <input id="f-file" type="file" accept=".pdf,application/pdf" style="display:none"
@@ -270,8 +270,8 @@
     function resetDropzone() {
       pickedFile = null;
       dz.className = "dropzone";
-      dzMain.textContent = "将 PDF 拖到此处，或点击选择文件";
-      dzSub.textContent = "支持 ≤ 5MB 的文本型 PDF";
+      dzMain.textContent = "将 PDF / Word 文件拖到此处，或点击选择文件";
+      dzSub.textContent = "支持 ≤ 5MB 的 PDF / Word（.docx）文本型文件";
     }
 
     function validateFile(file) {
@@ -318,7 +318,7 @@
     dz.addEventListener("dragleave", (e) => {
       e.preventDefault(); e.stopPropagation();
       dz.classList.remove("dragover");
-      if (!pickedFile) { dzMain.textContent = "将 PDF 拖到此处，或点击选择文件"; }
+      if (!pickedFile) { dzMain.textContent = "将 PDF / Word 文件拖到此处，或点击选择文件"; }
       else setReady(pickedFile);
     });
     dz.addEventListener("drop", (e) => {
@@ -344,7 +344,7 @@
     async function submitCreate() {
       const msg = document.getElementById("m-msg");
       const title = document.getElementById("f-title").value.trim();
-      const mode = document.getElementById("f-mode").value;
+      const mode = document.querySelector('input[name="f-mode"]:checked').value;
       msg.textContent = "";
       try {
         if (mode === "text") {
