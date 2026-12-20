@@ -147,3 +147,71 @@ def test_delete_resume_with_analyses(client):
     assert resp.status_code == 200, f"删除失败: {resp.status_code} {resp.text}"
     assert client.get(f"/api/resumes/{rid}", headers=h).status_code == 404
     assert client.get(f"/api/analyses/{aid}", headers=h).status_code == 404
+
+
+def test_docx_upload_and_extract(client):
+    """Word 文档（docx）上传：python-docx 现场生成 → 提取正文。"""
+    import io as _io
+
+    from docx import Document as _Doc
+
+    r = client.post("/api/auth/register", json={"username": "wordy", "password": "secret1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+
+    d = _Doc()
+    d.add_paragraph(LONG_TEXT)
+    buf = _io.BytesIO()
+    d.save(buf)
+
+    resp = client.post(
+        "/api/resumes/upload",
+        files={"file": ("resume.docx", buf.getvalue(),
+                        "application/vnd.openxmlformats-officedocument.wordprocessingml.document")},
+        data={"title": "Word 简历"},
+        headers=h,
+    )
+    assert resp.status_code == 200, resp.text
+    detail = client.get(f"/api/resumes/{resp.json()['id']}", headers=h)
+    assert detail.json()["source"] == "docx"
+    assert "40 percent" in detail.json()["raw_text"]
+
+
+def test_doc_legacy_rejected_with_hint(client):
+    """老格式 .doc 明确拒绝并引导另存为。"""
+    r = client.post("/api/auth/register", json={"username": "oldschool", "password": "secret1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+    resp = client.post(
+        "/api/resumes/upload",
+        files={"file": ("old.doc", b"fake-binary-doc", "application/msword")},
+        data={"title": "老格式"},
+        headers=h,
+    )
+    assert resp.status_code == 400
+    assert "另存为" in resp.json()["detail"]
+
+
+def test_list_includes_analysis_stats(client, monkeypatch):
+    """列表接口带出最近诊断分数与已采纳数（前端统计卡数据源）。"""
+    r = client.post("/api/auth/register", json={"username": "statty", "password": "secret1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+    rid = client.post("/api/resumes", json={"title": "统计简历", "text": LONG_TEXT}, headers=h).json()["id"]
+
+    from app.ai import Diagnosis, Dimension, Issue, RewriteItem
+
+    diag = Diagnosis(
+        overall=66,
+        dimensions=[Dimension(name="量化程度", score=5, comment="少")],
+        issues=[Issue(excerpt="x", problem="y", advice="z")],
+        rewrites=[RewriteItem(original="a", rewritten="b")],
+    )
+    import app.routers.analyses as mod
+    original = mod.diagnose_llm
+    mod.diagnose_llm = lambda text: diag
+    try:
+        client.post(f"/api/resumes/{rid}/analyze", headers=h)
+    finally:
+        mod.diagnose_llm = original
+
+    items = client.get("/api/resumes", headers=h).json()["items"]
+    assert items[0]["score"] == 66
+    assert items[0]["analyzed_at"]
