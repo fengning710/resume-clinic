@@ -40,5 +40,11 @@ function renderNav(username) {
 }
 
 function fmtDate(s) {
-  return (s || "").replace("T", " ").slice(0, 16);
+  if (!s) return "";
+  const str = String(s).replace("T", " ");
+  // 库中存 UTC（"YYYY-MM-DD HH:MM" 或 ISO），按 UTC 解析后转浏览器本地时区显示
+  const d = new Date(str.includes(" ") ? str.replace(" ", "T") + "Z" : str);
+  if (isNaN(d.getTime())) return str; // 解析不了（如 mock 的"刚刚"）原样返回
+  const p = (n) => String(n).padStart(2, "0");
+  return `${d.getFullYear()}-${p(d.getMonth() + 1)}-${p(d.getDate())} ${p(d.getHours())}:${p(d.getMinutes())}`;
 }
