@@ -119,3 +119,31 @@ def test_delete_then_404(client, auth):
 def test_requires_login(client):
     assert client.get("/api/resumes").status_code == 401
     assert client.post("/api/resumes", json={"title": "x", "text": LONG_TEXT}).status_code == 401
+
+
+def test_delete_resume_with_analyses(client):
+    """复现线上 bug：简历一旦做过 AI 诊断，删除接口就 500（外键约束）。"""
+    r = client.post("/api/auth/register", json={"username": "frank", "password": "secret1"})
+    h = {"Authorization": f"Bearer {r.json()['token']}"}
+    rid = client.post("/api/resumes", json={"title": "有诊断的简历", "text": LONG_TEXT}, headers=h).json()["id"]
+
+    from app.ai import Diagnosis, Dimension, Issue
+
+    diag = Diagnosis(
+        overall=60,
+        dimensions=[Dimension(name="量化程度", score=5, comment="少")],
+        issues=[Issue(excerpt="x", problem="y", advice="z")],
+        rewrites=[],
+    )
+    import app.routers.analyses as mod
+    original = mod.diagnose_llm
+    mod.diagnose_llm = lambda text: diag
+    try:
+        aid = client.post(f"/api/resumes/{rid}/analyze", headers=h).json()["analysis_id"]
+    finally:
+        mod.diagnose_llm = original
+
+    resp = client.delete(f"/api/resumes/{rid}", headers=h)
+    assert resp.status_code == 200, f"删除失败: {resp.status_code} {resp.text}"
+    assert client.get(f"/api/resumes/{rid}", headers=h).status_code == 404
+    assert client.get(f"/api/analyses/{aid}", headers=h).status_code == 404

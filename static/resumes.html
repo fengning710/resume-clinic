@@ -141,9 +141,13 @@
 
     async function removeResume(ev, id) {
       ev.stopPropagation();
-      if (!confirm('确定删除这份简历吗？关联的诊断记录将无法查看。')) return;
-      await api('/resumes/' + id, { method: 'DELETE' });
-      await loadList();
+      if (!confirm('确定删除这份简历吗？其诊断记录与改写建议将一并删除。')) return;
+      try {
+        await api('/resumes/' + id, { method: 'DELETE' });
+        await loadList();
+      } catch (e) {
+        alert('删除失败：' + e.message);
+      }
     }
 
     function escapeHtml(s) {

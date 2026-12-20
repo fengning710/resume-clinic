@@ -116,7 +116,20 @@ def delete_resume(resume_id: int, user=Depends(get_current_user)):
     _get_owned(resume_id, user["id"])
     conn = get_connection()
     try:
-        conn.execute("DELETE FROM resumes WHERE id = ? AND user_id = ?", (resume_id, user["id"]))
+        # 级联清理：suggestions -> analyses -> resumes（foreign_keys=ON，顺序不能反）
+        conn.execute(
+            """DELETE FROM suggestions
+               WHERE analysis_id IN (SELECT id FROM analyses WHERE resume_id = ? AND user_id = ?)""",
+            (resume_id, user["id"]),
+        )
+        conn.execute(
+            "DELETE FROM analyses WHERE resume_id = ? AND user_id = ?",
+            (resume_id, user["id"]),
+        )
+        conn.execute(
+            "DELETE FROM resumes WHERE id = ? AND user_id = ?",
+            (resume_id, user["id"]),
+        )
         conn.commit()
     finally:
         conn.close()
